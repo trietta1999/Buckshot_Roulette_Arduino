@@ -6,7 +6,7 @@
 
 **Mặt trái:** các cổng kết nối type-C
 1. Cổng sạc pin li-po
-2. Cổng nạp code
+2. Cổng nạp dữ liệu
 
 ![](Images/side_left.jpg)
 
@@ -23,7 +23,7 @@ Giao diện người dùng được xây dựng trên nền tảng thư viện �
 
 Kiến trúc phần mềm bao gồm **4 màn hình chính (Screens)** độc lập và **các cửa sổ/hộp thoại tương tác (Modal Windows/Popups)** hiển thị linh hoạt trong quá trình chơi:
 
-## 2.1. Màn hình khởi động (Start Screen - `ui_Start`)
+## 2.1. Màn hình khởi động (Start Screen)
 
 Màn hình xuất hiện đầu tiên khi khởi động thiết bị, phục vụ hai mục đích chính:
 - **Xác nhận bắt đầu trận đấu (PvP Ready):** Cung cấp 2 nút bấm **"READY"** độc lập cho Player 1 và Player 2. Trò chơi chỉ chuyển sang màn hình chính khi cả hai người chơi cùng kích hoạt trạng thái sẵn sàng.
@@ -31,7 +31,7 @@ Màn hình xuất hiện đầu tiên khi khởi động thiết bị, phục v�
 
 ![](Images/intro.jpg)
 
-## 2.2. Màn hình chính chơi game (Main Gameplay Screen - `ui_Main`)
+## 2.2. Màn hình chính chơi game (Main Gameplay Screen)
 
 Là trung tâm điều khiển toàn bộ trận đấu sinh tử giữa 2 người chơi:
 - **Thanh công cụ điều hướng & Cài đặt:**
@@ -52,15 +52,15 @@ Là trung tâm điều khiển toàn bộ trận đấu sinh tử giữa 2 ngư�
 ## 2.3. Cửa sổ tương tác Shotgun & Hiệu ứng chiến đấu (Shotgun Window & Effects)
 
 Tích hợp dưới dạng các cửa sổ nổi (Modal Windows/Popups) và hiệu ứng thị giác ngay trên màn hình chính:
-- **Hộp thoại xác nhận bắn Shotgun (`ui_wndShotgunConfirm`):** Khi chạm vào khẩu shotgun trên bàn, hộp thoại mở ra cho phép người chơi chọn mục tiêu: tự chĩa súng bắn bản thân (để giữ lượt nếu là đạn giả) hoặc chĩa súng bắn đối thủ. Nòng súng sẽ tự động xoay hướng theo góc của người được chọn (180° hoặc 0°).
-- **Cửa sổ soi buồng đạn & Điện thoại nặc danh (`ui_imgbtnShotgunInside`):** Xuất hiện khi kích hoạt **Kính lúp** (nhìn thấy trực tiếp loại đạn đang nằm trong buồng súng) hoặc **Điện thoại** (nhận thông báo vị trí tương đối và loại đạn bí mật).
-- **Cửa sổ trộm vật phẩm Adrenaline (`ui_wndAdrenalineEffect`):** Mở giao diện cho phép người chơi chọn và cướp ngay một vật phẩm từ khay đồ của đối phương để sử dụng tức thì.
-- **Hiệu ứng cưa nòng & Tia lửa đạn:** Hình ảnh khẩu shotgun chuyển sang nòng cưa ngắn (`ShotgunCut`) với sát thương x2 khi dùng cưa tay, đi kèm hiệu ứng tia lửa đạn và khói súng khi nổ đạn thật.
-- **Cửa sổ kết quả chung cuộc (`ui_wndResult`):** Xuất hiện khi một trong hai người chơi cạn kiệt máu, vinh danh người chiến thắng với biểu tượng chúc mừng và người thua cuộc với biểu tượng đầu lâu (`skull`).
+- **Hộp thoại xác nhận bắn Shotgun:** Khi chạm vào khẩu shotgun trên bàn, hộp thoại mở ra cho phép người chơi chọn mục tiêu: tự chĩa súng bắn bản thân (để giữ lượt nếu là đạn giả) hoặc chĩa súng bắn đối thủ. Nòng súng sẽ tự động xoay hướng theo góc của người được chọn (180° hoặc 0°).
+- **Cửa sổ soi buồng đạn & Điện thoại nặc danh:** Xuất hiện khi kích hoạt **Kính lúp** (nhìn thấy trực tiếp loại đạn đang nằm trong buồng súng) hoặc **Điện thoại** (nhận thông báo vị trí tương đối và loại đạn bí mật).
+- **Cửa sổ trộm vật phẩm Adrenaline:** Mở giao diện cho phép người chơi chọn và cướp ngay một vật phẩm từ khay đồ của đối phương để sử dụng tức thì.
+- **Hiệu ứng cưa nòng & Tia lửa đạn:** Hình ảnh khẩu shotgun chuyển sang nòng cưa ngắn với sát thương x2 khi dùng cưa tay, đi kèm hiệu ứng tia lửa đạn và khói súng khi nổ đạn thật.
+- **Cửa sổ kết quả chung cuộc:** Xuất hiện khi một trong hai người chơi cạn kiệt máu, vinh danh người chiến thắng với biểu tượng chúc mừng và người thua cuộc với biểu tượng đầu lâu.
 
 ![](Images/front_shotgun.jpg)
 
-## 2.4. Màn hình trợ giúp & Tra cứu thẻ bài (Help & Info Screen - `ui_Info`)
+## 2.4. Màn hình trợ giúp & Tra cứu thẻ bài (Help & Info Screen)
 
 Cung cấp thư viện bách khoa toàn thư tra cứu trực quan gồm **13 thẻ bài**:
 - **9 loại vật phẩm chiến thuật (Items):**
@@ -78,7 +78,7 @@ Cung cấp thư viện bách khoa toàn thư tra cứu trực quan gồm **13 th
 
 ![](Images/front_help.jpg)
 
-## 2.5. Màn hình trình phát nhạc (Music Player Screen - `ui_Music`)
+## 2.5. Màn hình trình phát nhạc (Music Player Screen)
 
 Tận dụng sức mạnh giải mã I2S của ESP32 kết hợp khe cắm thẻ nhớ Micro-SD để biến thiết bị thành máy nghe nhạc di động:
 - **Định dạng âm thanh hỗ trợ:** Hỗ trợ giải mã **6 định dạng âm thanh phổ biến** được lọc qua hệ thống tệp: `.mp3`, `.wav`, `.aac`, `.m4a`, `.flac`, `.ogg` *(không bao gồm định dạng video như mp4)*.
@@ -86,7 +86,7 @@ Tận dụng sức mạnh giải mã I2S của ESP32 kết hợp khe cắm thẻ
   - **Danh sách bài hát dạng con lăn (Roller):** Tự động quét và liệt kê toàn bộ các file nhạc hợp lệ từ thư mục gốc thẻ nhớ.
   - **Vòng cung tiến trình (Time Arc):** Hiển thị trực quan tỉ lệ phần trăm thời gian phát của bài hát hiện tại theo thời gian thực.
   - **Bộ nút điều khiển phát:** Nút phát/tạm dừng (Play/Pause), chuyển bài tiếp theo (Next), quay lại bài trước (Previous).
-  - **Tự động chuyển bài:** Tự động phát bài tiếp theo trong danh sách khi bài hát kết thúc (`MSG_EOF`).
+  - **Tự động chuyển bài:** Tự động phát bài tiếp theo trong danh sách khi bài hát kết thúc.
   - **Thanh kéo âm lượng (Volume Slider):** Cho phép tinh chỉnh âm lượng trực tiếp từ thanh trượt mượt mà.
   - **Tên bài hát:** Hiển thị tên bài đang phát trên nhãn thông tin. Có nút quay về màn hình chính.
 

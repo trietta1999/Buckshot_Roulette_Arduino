@@ -77,42 +77,40 @@ Giao diện người dùng của dự án được phát triển bằng **LVGL (
 ![](Images/lvgl_home_banner.jpg)
 
 - **LVGL:** Tối ưu hóa sâu cho ESP32-S3 với bộ đệm vẽ DMA kết hợp tận dụng 8MB Octal PSRAM tốc độ cao, loại bỏ hiện tượng giật xé hình (tearing) ở độ phân giải 800x480.
-- **SquareLine Studio:** Cho phép thiết kế layout, quản lý assets, cấu hình styling và xuất ra mã nguồn C chuẩn mực (ESP32/src/ui/), tăng tốc tối đa quá trình phát triển.
-
----
+- **SquareLine Studio:** Cho phép thiết kế layout, quản lý assets, cấu hình styling, tăng tốc tối đa quá trình phát triển.
 
 # 2. Phần mềm & Kiến trúc hệ thống
 Dự án áp dụng mô hình kiến trúc phân tầng kết hợp giữa **Máy Trạng Thái Hữu Hạn (FSM - Finite State Machine)** để xử lý logic trò chơi và kiến trúc **Event-Driven (Hướng sự kiện)** để tương tác với người dùng. Cấu trúc được tách biệt rõ ràng trách nhiệm giữa phần cứng, giao diện và logic game.
 
 ## 2.1. Cấu trúc các tầng (Architecture Layers)
-Dự án được chia thành 5 thành phần cốt lõi:
+Dự án được chia thành 6 thành phần cốt lõi:
 
-1. **Tầng Hardware/HAL (ESP32.ino, ui.c, LGFX class):**
+1. **Tầng Hardware/HAL:**
    - Khởi tạo cấu hình màn hình, cảm ứng GT911.
    - Cấp phát bộ nhớ DMA cho buffer hiển thị của LVGL (sử dụng 1/10 kích thước màn hình).
    - Khởi tạo dịch vụ I2S cho âm thanh.
-2. **Tầng Giao diện - GUI (src/ui/):**
-   - Mã nguồn C được sinh tự động bởi SquareLine Studio.
-   - Bao gồm các đối tượng màn hình chính: Khởi động (ui_Start), Game (ui_Main), Trợ giúp (ui_Info), Nhạc (ui_Music) và các modal popup trong game.
-3. **Tầng Liên kết UI-Logic (ui_events.cpp):**
+2. **Tầng Giao diện - GUI:**
+   - Giao diện được sinh tự động bởi SquareLine Studio.
+   - Bao gồm các đối tượng màn hình chính: Khởi động, Game, Trợ giúp, Nhạc và các modal popup trong game.
+3. **Tầng Liên kết UI-Logic:**
    - Đóng vai trò là **Controller**. Lắng nghe sự kiện cảm ứng (chọn đồ, bắn súng, kéo slider).
-   - Chuyển đổi các hành động thành sự thay đổi trạng thái hệ thống (FSMTransit) hoặc gọi trực tiếp API của game.
-4. **Tầng Logic Trò Chơi - LIB (FSM.h, Effect.h, Entity.h):**
-   - Không chứa code giao tiếp phần cứng. Hoàn toàn là logic thuần túy.
+   - Chuyển đổi các hành động thành sự thay đổi trạng thái hệ thống hoặc gọi trực tiếp API của game.
+4. **Tầng Logic Trò Chơi - LIB:**
+   - Không chứa giao tiếp phần cứng. Hoàn toàn là logic thuần túy.
    - Quản lý luật chơi, tính toán sát thương, sinh đạn ngẫu nhiên và vận hành máy trạng thái FSM.
-5. **Tầng Dữ liệu & Dịch vụ - DATA & SER (CommonData, CData<T>, CommonService):**
-   - Định nghĩa các kiểu dữ liệu chung (Enum) và mô hình dữ liệu phản ứng (Reactive Data) thông qua class CData<T>.
-   - Cung cấp các wrapper tương tác với phần cứng như phát âm thanh I2S/WinMM, đọc thẻ SD.
-6. **Môi trường Mô phỏng - SIM (Windows _WIN64):**
-   - Kiến trúc đa nền tảng cho phép biên dịch và chạy thẳng dự án trên Visual Studio dưới dạng ứng dụng Desktop.
-   - Hỗ trợ cửa sổ Debug Console cho phép giả lập các lệnh điều khiển như nhảy turn, bơm máu, thêm vật phẩm mà không cần nạp code xuống ESP32.
+5. **Tầng Dữ liệu & Dịch vụ - DATA & SER:**
+   - Định nghĩa các kiểu dữ liệu chung và mô hình dữ liệu phản ứng (Reactive Data).
+   - Cung cấp các wrapper tương tác với phần cứng như phát âm thanh I2S, đọc thẻ SD.
+6. **Môi trường Mô phỏng - SIM:**
+   - Kiến trúc đa nền tảng cho phép chạy thẳng dự án trên nền tảng Desktop.
+   - Hỗ trợ cửa sổ Debug Console cho phép giả lập các lệnh điều khiển như nhảy turn, bơm máu, thêm vật phẩm mà không cần nạp xuống ESP32.
 
 ![](Images/dummy_architecture_diagram.jpg)
 
 ## 2.2. Chi tiết Cơ chế Cốt lõi (Core Game Mechanics)
 
-### Máy Trạng Thái FSM (FSM.h)
-Toàn bộ ván cờ sinh tử được vận hành qua một vòng lặp các trạng thái (STATE_TYPE), được xử lý bởi hàm FSM():
+### Máy Trạng Thái FSM
+Toàn bộ ván cờ sinh tử được vận hành qua một vòng lặp các trạng thái, được xử lý bởi hệ thống:
 - STARTUP: Trạng thái chờ 2 người chơi "Ready".
 - PLAYER_NEXT & PICK: Quản lý hệ thống Turn-based, cấp quyền bấm nút rút vật phẩm từ hộp.
 - LOAD_SHELL: Sinh đạn ngẫu nhiên (Live/Blank) từ 2-8 viên, cập nhật UI hộp đạn.
@@ -122,36 +120,39 @@ Toàn bộ ván cờ sinh tử được vận hành qua một vòng lặp các t
 - UPDATE_HP: Trừ máu, update UI thanh máu và kiểm tra điều kiện sinh tử.
 - RESULT: Kết thúc ván, hiển thị hình ảnh kết quả.
 
-### Hệ thống Thực thể (Entity.h)
-- **Người chơi (player_info_t):** Mỗi người chơi sở hữu một cấu trúc quản lý 2 tầng HP (Level 1, Level 2), mảng chứa đồ (6 slot), hệ thống tọa độ UI (để xoay nòng súng) và cờ trạng thái bị bỏ lượt (isSkip).
-- **Súng Shotgun (shotgun_info_t):** Cơ chế đạn được giả lập vật lý bằng std::queue (hàng đợi đạn thực tế) và std::vector (lưu trữ lịch sử để hiển thị). Quản lý cờ isCut để nhân đôi sát thương.
+### Hệ thống Thực thể
+- **Người chơi:** Mỗi người chơi sở hữu một cấu trúc quản lý 2 tầng HP (Level 1, Level 2), khay chứa đồ (6 slot), hệ thống tọa độ UI (để xoay nòng súng) và cờ trạng thái bị bỏ lượt.
+- **Súng Shotgun:** Cơ chế đạn được giả lập vật lý bằng hàng đợi đạn thực tế và lưu trữ lịch sử để hiển thị. Quản lý trạng thái để nhân đôi sát thương khi dùng cưa.
 
-### Hiệu ứng Vật phẩm (Effect.h)
-Được triển khai tinh gọn qua macro EFFECT_FUNCTION. Mỗi vật phẩm can thiệp trực tiếp vào bộ nhớ thực thể:
-- **Bia (Beer):** Rút phần tử đầu tiên khỏi queueBullet và phát animation văng đạn lép/đạn thật.
-- **Kính lúp / Điện thoại (Burnerphone):** Kiểm tra phần tử đầu hoặc ngẫu nhiên trong queue đạn và đẩy text/hình ảnh lên màn hình phụ.
-- **Đảo cực (Inverter):** Chuyển đổi trạng thái đạn đầu tiên từ LIVE sang BLANK và ngược lại.
-- **Adrenaline:** Khóa tương tác của người dùng hiện tại, cho phép bấm chọn slot vật phẩm trên bảng của đối phương.
+### Hiệu ứng Vật phẩm
+Được triển khai tinh gọn. Mỗi vật phẩm can thiệp trực tiếp vào bộ nhớ thực thể:
+- **Bia (Beer):** Loại bỏ viên đạn đầu tiên khỏi hàng đợi đạn, phát hiệu ứng văng đạn và kiểm tra buồng súng trống để chuyển vòng.
+- **Điện thoại (Burner Phone):** Chọn ngẫu nhiên một viên đạn còn lại trong hàng đợi và đẩy thông báo loại đạn lên màn hình.
+- **Bao thuốc lá (Cigarette):** Tăng trực tiếp 1 đơn vị máu.
+- **Thuốc hết hạn (Expired Medicine):** Dựa vào xác suất 50/50 để quyết định tăng 2 đơn vị máu hoặc trừ 1 đơn vị máu.
+- **Còng tay (Handcuffs):** Cập nhật trạng thái bỏ lượt cho đối thủ.
+- **Cưa tay (Hand Saw):** Cập nhật trạng thái nòng súng bị cưa để nhân đôi sát thương cho phát bắn tiếp theo.
+- **Đảo cực (Inverter):** Chuyển đổi thuộc tính viên đạn đầu tiên trong hàng đợi từ đạn thật sang đạn giả và ngược lại.
+- **Kính lúp (Magnifying Glass):** Hiển thị giao diện xem trực tiếp viên đạn đầu tiên trong hàng đợi.
+- **Thuốc tiêm kích thích (Adrenaline):** Mở khóa tương tác với khay vật phẩm của đối phương, cho phép cướp và dùng ngay 1 món đồ.
 
 ## 2.3. Luồng xử lý tổng quát (Control & Data Flow)
 
 1. **Khởi động (Boot):**
    Hệ thống thiết lập bộ nhớ DMA, I2S Audio, và gắn kết bộ đệm hiển thị vào LVGL. Random Seed được khởi tạo để đảm bảo tỉ lệ đạn/đồ hoàn toàn ngẫu nhiên.
 2. **Vòng lặp chính (Main Loop):**
-   LVGL xử lý vẽ đồ họa qua lv_timer_handler(). Song song đó, CommonServiceProcess() giải quyết việc nạp buffer âm thanh I2S.
-3. **Cơ chế Đồng bộ Hóa (CData<T>):**
-   Class CData đóng gói các biến trạng thái, tự động bật cờ mỗi khi dữ liệu bị thay đổi thông qua hàm SetValue(). Hàm AutoUpdate() sẽ giám sát cờ này và cập nhật lên UI (ví dụ thay đổi bài hát, đổi độ sáng màn hình) mà không cần phải re-render toàn màn hình liên tục.
+   Xử lý vẽ đồ họa. Song song đó, hệ thống giải quyết việc nạp buffer âm thanh I2S.
+3. **Cơ chế Đồng bộ Hóa:**
+   Hệ thống đóng gói các biến trạng thái, tự động bật cờ mỗi khi dữ liệu bị thay đổi. Một trình giám sát cờ này và cập nhật lên UI (ví dụ thay đổi bài hát, đổi độ sáng màn hình) mà không cần phải re-render toàn màn hình liên tục.
 4. **Xử lý Sự kiện Chạm (Touch Event Flow):**
-   Khi người chơi chạm bóp cò, ui_events.cpp bắt event và chuyển FSM sang trạng thái SHOTGUN_SHOT. Trò chơi ngay lập tức khóa màn hình (BlockGui()) để tránh spam touch. Các chuỗi animation bắn súng được điều phối nhờ hàm delay bất đồng bộ, mở khóa màn hình (UnblockGui()) khi chuyển sang trạng thái cập nhật kết quả.
+   Khi người chơi chạm bóp cò, hệ thống bắt event và chuyển sang trạng thái bắn. Trò chơi ngay lập tức khóa màn hình để tránh spam touch. Các chuỗi animation bắn súng được điều phối đồng bộ, mở khóa màn hình khi chuyển sang trạng thái cập nhật kết quả.
 
 ## 2.4. Đánh giá kỹ thuật & Tối ưu
 
 - **Tối ưu RAM/VRAM ESP32:** Việc khai báo Draw Buffer của LVGL vào vùng DMA RAM (chỉ sử dụng 1/10 kích thước màn hình) tạo ra sự cân bằng hoàn hảo giữa việc tiết kiệm bộ nhớ tĩnh và duy trì khung hình mượt mà (FPS cao) cho giao tiếp SPI/RGB.
-- **Safety Lock cho Giao diện:** Trong môi trường game cảm ứng tốc độ cao, hệ thống hàng đợi đếm (queueTimerExist) bên trong cơ chế BlockGui(). Điều này giúp ngăn chặn hoàn toàn lỗi dính phím/spam thao tác có thể làm sai lệch máy trạng thái FSM.
-- **Lưu ý bộ nhớ Heap:** Do trò chơi tái khởi tạo đạn và xáo trộn thường xuyên qua std::vector và std::queue, hệ thống đã được kiểm thử để giảm tối đa hiện tượng phân mảnh bộ nhớ (Heap Fragmentation), đảm bảo chạy ổn định khi mở rộng thêm các cấu kiện mới.
-- **Tránh nghẽn vòng lặp (Non-blocking I2S):** Hàm xử lý đọc mảng byte âm thanh thô (PlaySampleSound) được phân luồng xử lý cực ngắn, không can thiệp vào lv_timer_handler(), nhờ đó các animation rút đồ hay bắn súng vẫn trôi chảy ngay cả khi đang có nhạc nền.
-
----
+- **Safety Lock cho Giao diện:** Trong môi trường game cảm ứng tốc độ cao, hệ thống hàng đợi đếm được tích hợp bên trong cơ chế khóa màn hình. Điều này giúp ngăn chặn hoàn toàn lỗi dính phím/spam thao tác có thể làm sai lệch máy trạng thái.
+- **Lưu ý bộ nhớ Heap:** Do trò chơi tái khởi tạo đạn và xáo trộn thường xuyên, hệ thống đã được kiểm thử để giảm tối đa hiện tượng phân mảnh bộ nhớ (Heap Fragmentation), đảm bảo chạy ổn định khi mở rộng thêm các cấu kiện mới.
+- **Tránh nghẽn vòng lặp (Non-blocking I2S):** Trình xử lý đọc âm thanh thô được phân luồng xử lý cực ngắn, không can thiệp vào quá trình vẽ đồ hoạ, nhờ đó các animation rút đồ hay bắn súng vẫn trôi chảy ngay cả khi đang có nhạc nền.
 
 # 3. Sản phẩm hoàn thiện
 Chi tiết về sản phẩm đã hoàn thiện cùng hình ảnh và hướng dẫn sử dụng các màn hình, xem tại [PRODUCT.md](PRODUCT.md)
