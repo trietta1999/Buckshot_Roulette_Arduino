@@ -180,8 +180,6 @@ void SetupSound() {
   audio.forceMono(true); // Downmix to mono for simple speakers
   audio.setVolume(DEFAULT_VOLUME);
   audio.setAudioTaskCore(1); // Run audio processing on second core
-
-  PlayTrack("/sound/null.mp3"); // Load silent track to initialize
 }
 
 // Feed audio library in the main loop
